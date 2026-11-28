@@ -9,6 +9,8 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
@@ -33,7 +35,7 @@ class MainActivity : ComponentActivity() {
                 ) {
                     NavHost(navController=navController,startDestination= "HomeScreen"){
                         composable ("HomeScreen") {
-                            HomeScreen(navController)
+                            HomeScreen(navController, viewModel())
                         }
                         composable ("DetailsScreen/{CryptoId}/{CryptoPrice}", arguments = listOf(
                             navArgument("CryptoId") {
@@ -47,7 +49,7 @@ class MainActivity : ComponentActivity() {
                         )) {
                             val CryptoId = it.arguments?.getString("CryptoId") ?: "1"
                             val CryptoPrice = it.arguments?.getString("CryptoPrice") ?: "1"
-                            DetailsScreen(CryptoId, CryptoPrice, navController)
+                            DetailsScreen(CryptoId, CryptoPrice, navController,viewModel())
                         }
                     }
                 }
