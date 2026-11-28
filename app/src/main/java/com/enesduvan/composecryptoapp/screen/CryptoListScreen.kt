@@ -20,10 +20,15 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextField
+import androidx.compose.material3.TextFieldDefaults
 import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.livedata.observeAsState
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -32,7 +37,6 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.navigation.NavController
-import com.enesduvan.composecryptoapp.service.sampleCryptos
 import com.enesduvan.composecryptoapp.viewmodel.CryptoListViewModel
 import java.util.Locale
 
@@ -51,7 +55,8 @@ private val CoinColors = listOf(
 fun HomeScreen(navController: NavController, viewModel: CryptoListViewModel) {
     val cryptoList by viewModel.crypto.observeAsState(initial = emptyList())
     val isLoading by viewModel.cryptoLoading.observeAsState(initial = false)
-    val displayList = (if (cryptoList.isNotEmpty()) cryptoList else sampleCryptos).take(20)
+    var searchText by remember { mutableStateOf("") }
+    val displayList = cryptoList.take(20)
     PullToRefreshBox(
 
         isRefreshing = isLoading,
@@ -79,6 +84,16 @@ fun HomeScreen(navController: NavController, viewModel: CryptoListViewModel) {
                 Spacer(Modifier.height(6.dp))
                 Text("${displayList.size} varlık", color = MutedText, fontSize = 14.sp)
                 Spacer(Modifier.height(20.dp))
+                SearchBar(
+                    modifier = Modifier.fillMaxWidth(),
+                    hint = "Coin adı veya sembolü ara",
+                    value = searchText,
+                    onChange = { query ->
+                        searchText = query
+                        viewModel.searchData(query)
+                    }
+                )
+                Spacer(Modifier.height(16.dp))
             }
 
             if (isLoading) {
@@ -91,6 +106,15 @@ fun HomeScreen(navController: NavController, viewModel: CryptoListViewModel) {
                     ) {
                         CircularProgressIndicator(color = Color.White)
                     }
+                }
+            } else if (displayList.isEmpty()) {
+                item {
+                    Text(
+                        "Aramanıza uygun kripto bulunamadı.",
+                        modifier = Modifier.padding(vertical = 24.dp),
+                        color = MutedText,
+                        fontSize = 14.sp
+                    )
                 }
             } else {
                 itemsIndexed(displayList, key = { _, crypto -> crypto.id }) { index, crypto ->
@@ -143,4 +167,30 @@ fun HomeScreen(navController: NavController, viewModel: CryptoListViewModel) {
             }
         }
     }
+}
+@Composable
+fun SearchBar(
+    modifier: Modifier = Modifier,
+    hint: String = "",
+    value: String,
+    onChange: (String) -> Unit
+) {
+    TextField(
+        value = value,
+        onValueChange = onChange,
+        modifier = modifier.clip(RoundedCornerShape(16.dp)),
+        placeholder = { Text(hint, color = MutedText, fontSize = 14.sp) },
+        leadingIcon = { Text("⌕", color = MutedText, fontSize = 24.sp) },
+        singleLine = true,
+        shape = RoundedCornerShape(16.dp),
+        colors = TextFieldDefaults.colors(
+            focusedContainerColor = CardBackground,
+            unfocusedContainerColor = CardBackground,
+            focusedTextColor = Color.White,
+            unfocusedTextColor = Color.White,
+            cursorColor = Color.White,
+            focusedIndicatorColor = Color.Transparent,
+            unfocusedIndicatorColor = Color.Transparent
+        )
+    )
 }
